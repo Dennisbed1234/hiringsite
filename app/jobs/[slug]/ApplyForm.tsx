@@ -2,27 +2,50 @@
 
 import { useState } from "react";
 
-export default function ApplyForm({ jobSlug, jobTitle }: { jobSlug: string; jobTitle: string }) {
+export default function ApplyForm({
+  jobSlug,
+  jobTitle,
+}: {
+  jobSlug: string;
+  jobTitle: string;
+}) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [resumeLink, setResumeLink] = useState("");
   const [coverNote, setCoverNote] = useState("");
-  const [honeypot, setHoneypot] = useState(""); // bots fill this, humans never see it
-  const [status, setStatus] = useState<"idle" | "submitting" | "sent" | "error">("idle");
+  const [honeypot, setHoneypot] = useState("");
 
-  async function handleSubmit(e: React.FormEvent) {
+  const [status, setStatus] = useState<
+    "idle" | "submitting" | "sent" | "error"
+  >("idle");
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+
     setStatus("submitting");
 
     try {
-      const res = await fetch("/api/apply", {
+      const response = await fetch("/api/apply", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ jobSlug, name, email, phone, resumeLink, coverNote, honeypot }),
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          jobSlug,
+          name,
+          email,
+          phone,
+          resumeLink,
+          coverNote,
+          honeypot,
+        }),
       });
 
-      if (!res.ok) throw new Error("failed");
+      if (!response.ok) {
+        throw new Error("Application failed");
+      }
+
       setStatus("sent");
     } catch {
       setStatus("error");
@@ -31,100 +54,103 @@ export default function ApplyForm({ jobSlug, jobTitle }: { jobSlug: string; jobT
 
   if (status === "sent") {
     return (
-      <div style={{ background: "#1a1d24", border: "1px solid #333", borderRadius: 10, padding: 20 }}>
-        Thanks for applying to <strong>{jobTitle}</strong> — we've received your application and will
-        be in touch if it's a fit.
+      <div className="success-box">
+        <strong>Application received!</strong>
+        <br />
+        <br />
+        Thank you for applying for the <strong>{jobTitle}</strong> position.
+        We've received your application and will contact you if your
+        qualifications match our current needs.
       </div>
     );
   }
 
-  const inputStyle: React.CSSProperties = {
-    width: "100%",
-    background: "#1a1d24",
-    color: "#e6e6e6",
-    border: "1px solid #333",
-    borderRadius: 8,
-    padding: 10,
-    fontSize: 14,
-    marginTop: 4,
-    marginBottom: 14,
-    boxSizing: "border-box",
-  };
-
   return (
-    <form onSubmit={handleSubmit}>
-      <h3 style={{ fontSize: 16, marginBottom: 12 }}>Apply for this role</h3>
-
-      {/* Honeypot field — hidden from real users via CSS, bots fill it in */}
+    <form
+      className="application-form"
+      onSubmit={handleSubmit}
+    >
       <input
         type="text"
         value={honeypot}
         onChange={(e) => setHoneypot(e.target.value)}
-        style={{ position: "absolute", left: "-9999px" }}
+        style={{
+          position: "absolute",
+          left: "-9999px",
+          width: 1,
+          height: 1,
+          opacity: 0,
+        }}
         tabIndex={-1}
         autoComplete="off"
+        aria-hidden="true"
       />
 
-      <label style={{ fontSize: 13 }}>
+      <label>
         Full name *
-        <input style={inputStyle} value={name} onChange={(e) => setName(e.target.value)} required />
-      </label>
-
-      <label style={{ fontSize: 13 }}>
-        Email *
         <input
-          type="email"
-          style={inputStyle}
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Your full name"
           required
         />
       </label>
 
-      <label style={{ fontSize: 13 }}>
-        Phone
-        <input style={inputStyle} value={phone} onChange={(e) => setPhone(e.target.value)} />
-      </label>
-
-      <label style={{ fontSize: 13 }}>
-        Resume / portfolio link
+      <label>
+        Email address *
         <input
-          style={inputStyle}
-          placeholder="https://..."
-          value={resumeLink}
-          onChange={(e) => setResumeLink(e.target.value)}
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="you@example.com"
+          required
         />
       </label>
 
-      <label style={{ fontSize: 13 }}>
+      <label>
+        Phone number
+        <input
+          type="tel"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          placeholder="(555) 123-4567"
+        />
+      </label>
+
+      <label>
+        Resume / portfolio link
+        <input
+          type="url"
+          value={resumeLink}
+          onChange={(e) => setResumeLink(e.target.value)}
+          placeholder="https://..."
+        />
+      </label>
+
+      <label>
         Cover note
         <textarea
-          style={{ ...inputStyle, minHeight: 100 }}
           value={coverNote}
           onChange={(e) => setCoverNote(e.target.value)}
+          placeholder="Tell us briefly about yourself and why you're interested in this position."
         />
       </label>
 
       <button
+        className="submit-button"
         type="submit"
         disabled={status === "submitting"}
-        style={{
-          background: status === "submitting" ? "#333" : "#4f7cff",
-          color: "#fff",
-          border: "none",
-          borderRadius: 8,
-          padding: "10px 24px",
-          fontSize: 14,
-          cursor: status === "submitting" ? "not-allowed" : "pointer",
-        }}
       >
-        {status === "submitting" ? "Submitting..." : "Submit application"}
+        {status === "submitting"
+          ? "Submitting application..."
+          : "Submit application →"}
       </button>
 
       {status === "error" && (
-        <p style={{ color: "#ff6b6b", marginTop: 12, fontSize: 13 }}>
-          Something went wrong — please try again.
-        </p>
+        <div className="error-message">
+          We couldn't submit your application right now. Please try again.
+        </div>
       )}
     </form>
   );
