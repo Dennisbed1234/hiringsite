@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
     await resend.emails.send({
       from: "Hiring Site <onboarding@resend.dev>", // swap for your verified domain once set up
       to: process.env.HIRING_EMAIL!,
-      replyTo: email,
+      reply_to: email,
       subject: `New application: ${job.title} — ${name}`,
       text: `
 New job application received.
