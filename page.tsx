@@ -1,36 +1,36 @@
-import Link from "next/link";
 import { jobs } from "@/lib/jobs";
+import { notFound } from "next/navigation";
+import ApplyForm from "./ApplyForm";
 
-export default function Home() {
+export function generateStaticParams() {
+  return jobs.map((job) => ({ slug: job.slug }));
+}
+
+export default function JobPage({ params }: { params: { slug: string } }) {
+  const job = jobs.find((j) => j.slug === params.slug);
+  if (!job) return notFound();
+
   return (
     <main style={{ maxWidth: 720, margin: "0 auto", padding: "48px 16px" }}>
-      <h1 style={{ fontSize: 28, marginBottom: 8 }}>We're Hiring — Remote (U.S.)</h1>
-      <p style={{ color: "#999", marginBottom: 32 }}>
-        Fully remote positions. Open to U.S.-based applicants only.
-      </p>
+      <a href="/" style={{ color: "#4f7cff", fontSize: 14, textDecoration: "none" }}>
+        ← Back to all openings
+      </a>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-        {jobs.map((job) => (
-          <Link
-            key={job.slug}
-            href={`/jobs/${job.slug}`}
-            style={{
-              display: "block",
-              background: "#1a1d24",
-              border: "1px solid #333",
-              borderRadius: 10,
-              padding: 20,
-              textDecoration: "none",
-              color: "inherit",
-            }}
-          >
-            <div style={{ fontWeight: 600, fontSize: 18 }}>{job.title}</div>
-            <div style={{ color: "#999", fontSize: 14, marginTop: 4 }}>
-              {job.department} · {job.type}
-            </div>
-          </Link>
-        ))}
+      <h1 style={{ fontSize: 26, marginTop: 16, marginBottom: 4 }}>{job.title}</h1>
+      <div style={{ color: "#999", fontSize: 14, marginBottom: 24 }}>
+        {job.department} · {job.type} · Remote (U.S.)
       </div>
+
+      <p style={{ lineHeight: 1.6, marginBottom: 20 }}>{job.description}</p>
+
+      <h3 style={{ fontSize: 16, marginBottom: 8 }}>Requirements</h3>
+      <ul style={{ lineHeight: 1.8, marginBottom: 32, paddingLeft: 20 }}>
+        {job.requirements.map((r, i) => (
+          <li key={i}>{r}</li>
+        ))}
+      </ul>
+
+      <ApplyForm jobSlug={job.slug} jobTitle={job.title} />
     </main>
   );
 }
