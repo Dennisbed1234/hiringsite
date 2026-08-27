@@ -1,8 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Resend } from "resend";
+import nodemailer from "nodemailer";
 import { jobs } from "@/lib/jobs";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+// Set up the Gmail SMTP transporter
+const transporter = nodemailer.createTransport({
+  service: "gmail",
+  auth: {
+    user: process.env.GMAIL_USER,
+    pass: process.env.GMAIL_APP_PASSWORD,
+  },
+});
 
 export async function POST(req: NextRequest) {
   const body = await req.json();
@@ -23,10 +30,10 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    await resend.emails.send({
-      from: "Hiring Site <onboarding@resend.dev>", // swap for your verified domain once set up
+    await transporter.sendMail({
+      from: `"${name}" <${process.env.GMAIL_USER}>`, // Gmail requires your address here
       to: process.env.HIRING_EMAIL!,
-      reply_to: email,
+      replyTo: email, // Replies will go to the applicant's email
       subject: `New application: ${job.title} — ${name}`,
       text: `
 New job application received.
@@ -44,7 +51,7 @@ ${coverNote || "(none)"}
 
     return NextResponse.json({ ok: true });
   } catch (err) {
-    console.error(err);
+    console.error("Nodemailer Error:", err);
     return NextResponse.json({ error: "failed to send application" }, { status: 500 });
   }
 }
