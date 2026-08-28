@@ -31,8 +31,8 @@ export async function POST(req: NextRequest) {
 
   try {
     await transporter.sendMail({
-      from: `"${name}" <${process.env.GMAIL_USER}>`, // Gmail requires your address here
-      to: process.env.HIRING_EMAIL!,
+  from: `"CareerConnect" <${process.env.GMAIL_USER}>`, // branded sender name
+  to: process.env.HIRING_EMAIL!,
       replyTo: email, // Replies will go to the applicant's email
       subject: `New application: ${job.title} — ${name}`,
       text: `
