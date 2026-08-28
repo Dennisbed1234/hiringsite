@@ -81,6 +81,8 @@ export default function InterviewPage() {
       return;
     }
 
+    if (!job) return;
+
     setSubmitting(true);
     setError("");
 
