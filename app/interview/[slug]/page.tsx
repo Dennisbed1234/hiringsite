@@ -57,8 +57,8 @@ export default function InterviewPage() {
 
   if (!job) {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-slate-50 px-6">
-        <p className="text-slate-500">We couldn't find that position.</p>
+      <main className="interview-shell">
+        <p style={{ textAlign: "center", color: "#69758a" }}>We couldn't find that position.</p>
       </main>
     );
   }
@@ -108,25 +108,22 @@ export default function InterviewPage() {
 
   if (done) {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-slate-50 px-6">
-        <div className="max-w-md w-full text-center">
-          <div className="mx-auto mb-6 w-14 h-14 rounded-full bg-blue-600 flex items-center justify-center">
-            <svg className="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+      <main className="interview-done">
+        <div className="interview-done-inner">
+          <div className="interview-done-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h1 className="text-2xl font-bold text-slate-900 mb-2">You're all set, {name.split(" ")[0]}.</h1>
-          <p className="text-slate-500">
+          <h1>You're all set, {name.split(" ")[0]}.</h1>
+          <p>
             We've received your application and interview responses for {job.title}. We'll be in touch by email.
           </p>
-          <p className="text-slate-400 text-sm mt-4">
+          <p className="interview-done-disclosure">
             If an offer is extended, background verification will be completed by a licensed
             third-party provider as required by law.
           </p>
-          <button
-            onClick={() => router.push("/")}
-            className="mt-8 text-blue-600 font-semibold hover:text-blue-700"
-          >
+          <button onClick={() => router.push("/")} className="interview-done-back">
             ← Back to all openings
           </button>
         </div>
@@ -135,32 +132,23 @@ export default function InterviewPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 px-6 py-10">
-      <div className="max-w-xl mx-auto">
-        {/* Progress */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-semibold text-blue-600">
-              Question {step + 1} of {questions.length}
-            </span>
-            <span className="text-sm text-slate-400">{job.title}</span>
-          </div>
-          <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-blue-600 rounded-full transition-all duration-500 ease-out"
-              style={{ width: `${((step + 1) / questions.length) * 100}%` }}
-            />
-          </div>
+    <main className="interview-shell">
+      <div className="interview-container">
+        <div className="interview-progress-row">
+          <span className="interview-progress-label">
+            Question {step + 1} of {questions.length}
+          </span>
+          <span className="interview-progress-job">{job.title}</span>
+        </div>
+        <div className="interview-progress-track">
+          <div
+            className="interview-progress-fill"
+            style={{ width: `${((step + 1) / questions.length) * 100}%` }}
+          />
         </div>
 
-        {/* Question card */}
-        <div
-          key={step}
-          className="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm animate-[fadeIn_0.4s_ease-out]"
-        >
-          <h1 className="text-2xl font-bold text-slate-900 leading-snug mb-6">
-            {current.prompt}
-          </h1>
+        <div key={step} className="interview-card">
+          <h1 className="interview-question">{current.prompt}</h1>
 
           {current.type === "text" ? (
             <textarea
@@ -169,36 +157,29 @@ export default function InterviewPage() {
               onChange={(e) => updateAnswer(e.target.value)}
               rows={5}
               placeholder="Type your answer here..."
-              className="w-full rounded-xl border border-slate-300 p-4 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+              className="interview-textarea"
             />
           ) : (
-            <div className="flex flex-col gap-3">
-              {current.options.map((option) => {
-                const selected = currentAnswer === option;
-                return (
-                  <button
-                    key={option}
-                    onClick={() => updateAnswer(option)}
-                    className={`text-left px-5 py-4 rounded-xl border font-medium transition-colors ${
-                      selected
-                        ? "border-blue-600 bg-blue-50 text-blue-700"
-                        : "border-slate-300 text-slate-700 hover:border-slate-400"
-                    }`}
-                  >
-                    {option}
-                  </button>
-                );
-              })}
+            <div className="interview-choices">
+              {current.options.map((option) => (
+                <button
+                  key={option}
+                  onClick={() => updateAnswer(option)}
+                  className={`choice-option${currentAnswer === option ? " selected" : ""}`}
+                >
+                  {option}
+                </button>
+              ))}
             </div>
           )}
 
-          {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+          {error && <div className="error-message">{error}</div>}
 
-          <div className="mt-6 flex items-center justify-between">
+          <div className="interview-actions">
             <button
               onClick={() => setStep((s) => Math.max(0, s - 1))}
               disabled={step === 0}
-              className="text-slate-400 font-medium disabled:opacity-0 hover:text-slate-600"
+              className="interview-back"
             >
               ← Back
             </button>
@@ -206,20 +187,13 @@ export default function InterviewPage() {
             <button
               onClick={handleNext}
               disabled={!currentAnswer.trim() || submitting}
-              className="bg-blue-600 text-white font-semibold px-6 py-3 rounded-xl hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors"
+              className="interview-next"
             >
               {submitting ? "Submitting..." : isLastStep ? "Submit responses →" : "Next →"}
             </button>
           </div>
         </div>
       </div>
-
-      <style jsx global>{`
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(8px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-      `}</style>
     </main>
   );
 }
