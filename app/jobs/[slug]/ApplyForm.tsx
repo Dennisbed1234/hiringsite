@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function ApplyForm({
   jobSlug,
@@ -9,6 +10,8 @@ export default function ApplyForm({
   jobSlug: string;
   jobTitle: string;
 }) {
+  const router = useRouter();
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -47,6 +50,9 @@ export default function ApplyForm({
       }
 
       setStatus("sent");
+      router.push(
+        `/interview/${jobSlug}?name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}`
+      );
     } catch {
       setStatus("error");
     }
@@ -58,9 +64,8 @@ export default function ApplyForm({
         <strong>Application received!</strong>
         <br />
         <br />
-        Thank you for applying for the <strong>{jobTitle}</strong> position.
-        We've received your application and will contact you if your
-        qualifications match our current needs.
+        Taking you to a few quick interview questions for the{" "}
+        <strong>{jobTitle}</strong> position...
       </div>
     );
   }
